@@ -438,11 +438,18 @@ input:focus, select:focus {
   display: grid;
   gap: 8px;
 }
+.lookbook-headrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .lookbook-badge {
   display: inline-flex;
   align-items: center;
   justify-self: start;
   max-width: 100%;
+  min-width: 0;
   background: var(--key);
   color: var(--on-key);
   font-size: 12.5px;
@@ -451,6 +458,26 @@ input:focus, select:focus {
   padding: 6px 12px;
   border-radius: 999px;
 }
+.lb-mode-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.lb-mode-btn:active { transform: scale(.96); }
+.lb-mode-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 .lookbook-pills {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -490,13 +517,41 @@ input:focus, select:focus {
 }
 .lookbook-stage {
   position: relative;
+  overflow: hidden;
+  border-radius: var(--r-in);
+  background: var(--fill);
 }
+#lookbook-img {
+  transform-origin: 50% 50%;
+  transform: scale(1);
+  transition: transform 300ms cubic-bezier(0.22, 0.8, 0.26, 1);
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* '선택 컷 크게'(기본): 2×2 룩북(840×1120)의 한 칸(420×560, 3:4)이 프레임을 꽉 채우도록 확대·이동.
+   2.06배는 가운데 흰 구분선(약 8px)까지 잘라내는 미세 크롭이고, 이동값 51.5% = 25% × 2.06. */
+.lookbook-stage.is-zoom #lookbook-img { transform: scale(2.06); }
+.lookbook-stage.is-zoom[data-job="office"] #lookbook-img { transform: translate(51.5%, 51.5%) scale(2.06); }
+.lookbook-stage.is-zoom[data-job="field"] #lookbook-img { transform: translate(-51.5%, 51.5%) scale(2.06); }
+.lookbook-stage.is-zoom[data-job="casual"] #lookbook-img { transform: translate(51.5%, -51.5%) scale(2.06); }
+.lookbook-stage.is-zoom[data-job="sales"] #lookbook-img { transform: translate(-51.5%, -51.5%) scale(2.06); }
 .lookbook-grid {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, visibility 0s linear 180ms;
+}
+.lookbook-stage.is-grid .lookbook-grid {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 220ms ease-out 120ms, visibility 0s linear 0s;
 }
 .lb-quad {
   position: relative;
@@ -506,25 +561,20 @@ input:focus, select:focus {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: rgba(16, 18, 24, 0.22);
-  box-shadow: inset 0 0 0 0 #E65C40;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
   font: inherit;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
-  transition: background 180ms ease-out, box-shadow 180ms ease-out;
 }
 .lb-quad:focus-visible {
-  outline: 2px solid #E65C40;
-  outline-offset: -8px;
+  outline: 2px solid var(--key);
+  outline-offset: -6px;
+  border-radius: 10px;
 }
-.lb-quad.active {
-  background: rgba(16, 18, 24, 0);
-  box-shadow: inset 0 0 0 3px #E65C40;
-  z-index: 1;
-}
-@media (hover: hover) {
-  .lb-quad:not(.active):hover { background: rgba(16, 18, 24, 0.1); }
+@media (prefers-reduced-motion: reduce) {
+  #lookbook-img { transition: none; }
 }
 .lookbook-cap {
   padding: 10px 12px;
@@ -905,7 +955,10 @@ input:focus, select:focus {
       </div>
 
       <div class="lookbook-head">
-        <div class="lookbook-badge" id="lookbook-badge">남성 · 겨울 예시 룩북</div>
+        <div class="lookbook-headrow">
+          <div class="lookbook-badge" id="lookbook-badge">남성 · 겨울 예시 룩북</div>
+          <button type="button" class="lb-mode-btn" id="btn-lb-mode" aria-label="룩북 4컷 전체 보기로 전환">4컷 전체 보기</button>
+        </div>
         <div class="lookbook-pills" role="tablist" aria-label="사계절 룩북 미리보기">
           <button type="button" id="lb-spring" data-season="spring">봄</button>
           <button type="button" id="lb-summer" data-season="summer">여름</button>
@@ -915,9 +968,9 @@ input:focus, select:focus {
       </div>
 
       <div class="lookbook-wrap" id="lookbook-wrap">
-        <div class="lookbook-stage" id="lookbook-stage">
-          <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북">
-          <div class="lookbook-grid" id="lookbook-grid" role="group" aria-label="직장·생활 콘셉트 룩북 선택" title="사진의 칸을 눌러 직장·생활 콘셉트를 바꿔 보세요">
+        <div class="lookbook-stage is-zoom" id="lookbook-stage" data-job="office">
+          <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북 · 사무·공직 룩">
+          <div class="lookbook-grid" id="lookbook-grid" role="group" aria-label="직장·생활 콘셉트 룩북 선택" title="사진의 칸을 누르면 그 룩으로 크게 보여요">
             <button type="button" class="lb-quad active" id="lbq-office" data-job="office" aria-label="사무·공직 룩 선택" aria-pressed="true"></button>
             <button type="button" class="lb-quad" id="lbq-field" data-job="field" aria-label="현장·자영업 룩 선택" aria-pressed="false"></button>
             <button type="button" class="lb-quad" id="lbq-casual" data-job="casual" aria-label="자유복·캐주얼 룩 선택" aria-pressed="false"></button>
@@ -1476,10 +1529,11 @@ function renderLookbook(rem) {
   const badgeEl = document.getElementById('lookbook-badge');
   const capEl = document.getElementById('lookbook-cap');
   const src = LOOKBOOK_IMG[g][season];
+  const jobKey = JOBS[state.job] ? state.job : 'office';
   const badgeText = (g === 'M' ? '남성' : '여성') + ' · ' + seasonLabel + ' 예시 룩북';
   if (badgeEl) badgeEl.textContent = badgeText;
   if (imgEl) {
-    imgEl.alt = badgeText;
+    imgEl.alt = badgeText + ' · ' + JOBS[jobKey].label + ' 룩';
     if (imgEl.getAttribute('data-src') !== src) {
       imgEl.setAttribute('data-src', src);
       imgEl.onerror = function () {
@@ -1496,7 +1550,25 @@ function renderLookbook(rem) {
   renderLookbookQuadrants();
   if (capEl) {
     const note = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
-    capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종');
+    const hint = lbZoomed ? '' : ' · 사진 칸을 누르면 그 룩으로 크게 보여요';
+    capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종') + hint;
+  }
+}
+
+// Lookbook view mode: true = '선택 컷 크게' (chosen look fills the frame), false = '4컷 전체 보기' (2×2 grid)
+let lbZoomed = true;
+
+function renderLookbookStage() {
+  const stage = document.getElementById('lookbook-stage');
+  const btn = document.getElementById('btn-lb-mode');
+  if (!stage) return;
+  const jobKey = JOBS[state.job] ? state.job : 'office';
+  stage.setAttribute('data-job', jobKey);
+  stage.classList.toggle('is-zoom', lbZoomed);
+  stage.classList.toggle('is-grid', !lbZoomed);
+  if (btn) {
+    btn.textContent = lbZoomed ? '4컷 전체 보기' : '선택 컷 크게';
+    btn.setAttribute('aria-label', lbZoomed ? '룩북 4컷 전체 보기로 전환' : '선택한 컷 크게 보기로 전환');
   }
 }
 
@@ -1508,6 +1580,7 @@ function renderLookbookQuadrants() {
     q.classList.toggle('active', on);
     q.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  renderLookbookStage();
 }
 
 function renderFitGuide() {
@@ -1920,16 +1993,23 @@ JOB_ORDER.forEach(function (k) {
   const chip = document.getElementById('job-' + k);
   if (!chip) return;
   chip.addEventListener('click', () => {
-    state.job = k; saveKey('job', k); syncInputs(); render();
+    state.job = k; saveKey('job', k); lbZoomed = true; syncInputs(); render();
   });
 });
 JOB_QUAD_ORDER.forEach(function (k) {
   const quad = document.getElementById('lbq-' + k);
   if (!quad) return;
   quad.addEventListener('click', () => {
-    if (state.job === k) return;
-    state.job = k; saveKey('job', k); syncInputs(); render();
+    // 그리드에서 칸을 누르면 그 콘셉트를 고르고 바로 '선택 컷 크게'로 확대
+    if (lbZoomed) return;
+    state.job = k; saveKey('job', k); lbZoomed = true; syncInputs(); render();
   });
+});
+const lbModeBtn = document.getElementById('btn-lb-mode');
+if (lbModeBtn) lbModeBtn.addEventListener('click', () => {
+  lbZoomed = !lbZoomed;
+  syncInputs();
+  render();
 });
 function onFitInput(e) {
   const isH = e.target.id === 'in-height';
