@@ -1128,14 +1128,6 @@ document.getElementById('btn-calc').addEventListener('click', () => {
   syncInputs(); render();
   showToast('분석을 새로 반영했어요!');
 });
-
-  Object.entries(state).forEach(([k, v]) => saveKey(k, k === 'leap' ? (v ? '1' : '0') : v));
-  syncInputs(); render();
-});
-
-  Object.entries(state).forEach(([k, v]) => saveKey(k, k === 'leap' ? (v ? '1' : '0') : v));
-  syncInputs(); render();
-});
 document.getElementById('btn-copy-web').addEventListener('click', () => {
   const txt = document.getElementById('share-text-box').textContent || '';
   if (navigator.clipboard && navigator.clipboard.writeText) {
