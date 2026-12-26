@@ -389,11 +389,15 @@ input:focus, select:focus {
   font-size: 13px;
   font-weight: 600;
 }
-.swatch-circle {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+.swatch.color-pill {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme: dark) {
+  .swatch.color-pill { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 }
 .swatch.avoid {
   background: var(--warn-bg);
@@ -449,7 +453,7 @@ input:focus, select:focus {
 }
 .lookbook-pills {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   background: var(--fill);
   padding: 4px;
@@ -772,6 +776,9 @@ input:focus, select:focus {
 
       <div class="sub-label">개운 장신구 · 소품</div>
       <p class="diagnosis" id="res-acc" style="margin-bottom:0;"></p>
+
+      <div class="sub-label">집에서 입는 옷 (홈웨어)</div>
+      <p class="diagnosis" id="res-homewear" style="margin-bottom:0;"></p>
     </div>
 
     <div class="card">
@@ -796,16 +803,17 @@ input:focus, select:focus {
       <div class="outfit-list" id="outfit-list"></div>
 
       <div class="lookbook-head">
-        <div class="lookbook-badge" id="lookbook-badge">남성 · 표준 체형 예시 룩북</div>
-        <div class="lookbook-pills" role="tablist" aria-label="체형별 룩북 미리보기">
-          <button type="button" id="lb-slim" data-build="slim">슬림</button>
-          <button type="button" id="lb-regular" data-build="regular" class="active">표준</button>
-          <button type="button" id="lb-solid" data-build="solid">통통</button>
+        <div class="lookbook-badge" id="lookbook-badge">남성 · 겨울 예시 룩북</div>
+        <div class="lookbook-pills" role="tablist" aria-label="사계절 룩북 미리보기">
+          <button type="button" id="lb-spring" data-season="spring">봄</button>
+          <button type="button" id="lb-summer" data-season="summer">여름</button>
+          <button type="button" id="lb-autumn" data-season="autumn">가을</button>
+          <button type="button" id="lb-winter" data-season="winter" class="active">겨울</button>
         </div>
       </div>
 
       <div class="lookbook-wrap" id="lookbook-wrap">
-        <img id="lookbook-img" src="assets/lookbook-men-regular.jpg" alt="운빨룩 체형별 예시 룩북">
+        <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북">
         <div class="lookbook-cap" id="lookbook-cap"></div>
       </div>
 
@@ -871,6 +879,7 @@ const REMEDY = {
     ],
     avoid: ['빨강', '주황', '쨍한 초록'],
     acc: '실버·스틸 메탈 손목시계(1순위), 얇은 실버/화이트 안경테, 블랙·실버 가죽 카드지갑, 금속 펜·키링',
+    homewear: '늘어난 원색 티 대신 무지 화이트·그레이·차콜 코튼/기모 홈웨어로 차분하고 깔끔하게',
     diag: '추진력과 감각은 넘치는데 현금을 붙잡고 속도를 조절하는 브레이크(金)가 비어 있거나 약해요. 화이트·실버·그레이처럼 선명하고 단정한 톤과 금속 소품이 중심을 잡아 줍니다.',
     outfits: {
       M: [
@@ -899,6 +908,7 @@ const REMEDY = {
     ],
     avoid: ['노랑', '머스터드', '강한 붉은색'],
     acc: '네이비·블랙 가죽 벨트/지갑, 블루 다이얼 시계, 매끈한 실버 주얼리, 깔끔한 유리/메탈 텀블러',
+    homewear: '딥네이비·블랙·슬레이트 톤의 부드러운 잠옷/홈웨어로 과열된 기운 식히고 숙면 챙기기',
     diag: '열이 차고 생각이 빨라질수록 피로와 조급함이 쉽게 쌓이는 구조예요. 깊은 밤과 바다를 닮은 네이비·블랙·딥블루 톤으로 한 템포 식혀 주면 인복과 판단력이 또렷해집니다.',
     outfits: {
       M: [
@@ -927,6 +937,7 @@ const REMEDY = {
     ],
     avoid: ['과한 화이트/실버 올매치', '차가운 쇠 장식 과다'],
     acc: '우드·가죽 스트랩 시계, 천연석/그린 포인트 스카프, 브라운·카키 캔버스/가죽 가방, 따뜻한 머플러',
+    homewear: '올리브·세이지·카키 무지 코튼 홈웨어로 편안한 호흡과 기운 회복',
     diag: '현실 감각과 단정함은 뛰어나지만, 새로운 돌파력과 마음이 풀리는 활력(木)을 조금 보태면 훨씬 가벼워져요. 올리브·카키·세이지처럼 눈이 편한 자연 색이 인복과 기획력을 살려 줍니다.',
     outfits: {
       M: [
@@ -955,6 +966,7 @@ const REMEDY = {
     ],
     avoid: ['올블랙/올네이비만 계속', '차가운 그레이 과다'],
     acc: '얇은 골드·로즈골드 시계 및 귀걸이/목걸이, 버건디 가죽 지갑·벨트, 따뜻한 향수·포인트 머플러',
+    homewear: '크림·웜베이지·소프트 버건디 파자마로 집안에서도 따뜻하고 밝은 기분 유지',
     diag: '차분하고 신중한 장점이 큰 만큼, 존재감과 활기(火)를 살짝 깨우면 사람운과 표정이 훨씬 밝아져요. 부담스러운 원색 빨강 대신 딥버건디·테라코타·크림+얇은 골드로 고급스럽게 채워 보세요.',
     outfits: {
       M: [
@@ -983,6 +995,7 @@ const REMEDY = {
     ],
     avoid: ['과한 형광/원색 초록', '너무 가벼운 나일론 올매치'],
     acc: '브라운 가죽 벨트/시계 스트랩, 스웨이드 로퍼·부츠, 묵직한 가죽 토트/크로스백, 매트 골드·브론즈 소품',
+    homewear: '오트밀·웜베이지·브라운 톤의 포근한 면/니트 홈웨어로 안정감 채우기',
     diag: '센스와 회전력은 빠르지만, 한 곳에 깊게 쌓아 두는 안정감(土)을 보태면 결과물이 훨씬 단단해집니다. 카멜·오트밀·웜베이지·다크브라운처럼 무게감 있는 어스 톤이 신뢰감을 확 끌어올려요.',
     outfits: {
       M: [
@@ -1263,13 +1276,22 @@ const FIT_GUIDE = {
 const FIT_HEIGHT_LABEL = { petite: '아담한 키', standard: '표준 키', tall: '큰 키' };
 const FIT_BUILD_LABEL = { slim: '슬림한 체형', balance: '표준 체형', solid: '통통한 체형' };
 
-// Body-type lookbook images (same-origin assets, no external calls)
+// Seasonal lookbook images (same-origin assets, no external calls)
 const LOOKBOOK_IMG = {
-  M: { slim: 'assets/lookbook-men-slim.jpg', regular: 'assets/lookbook-men-regular.jpg', solid: 'assets/lookbook-men-solid.jpg' },
-  F: { slim: 'assets/lookbook-women-slim.jpg', regular: 'assets/lookbook-women-regular.jpg', solid: 'assets/lookbook-women-solid.jpg' }
+  M: { spring: 'assets/lookbook-men-spring.jpg', summer: 'assets/lookbook-men-summer.jpg', autumn: 'assets/lookbook-men-autumn.jpg', winter: 'assets/lookbook-men-winter.jpg' },
+  F: { spring: 'assets/lookbook-women-spring.jpg', summer: 'assets/lookbook-women-summer.jpg', autumn: 'assets/lookbook-women-autumn.jpg', winter: 'assets/lookbook-women-winter.jpg' }
 };
-const LOOKBOOK_BUILDS = ['slim', 'regular', 'solid'];
-const LOOKBOOK_BUILD_LABEL = { slim: '슬림', regular: '표준', solid: '통통' };
+const LOOKBOOK_SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+const LOOKBOOK_SEASON_LABEL = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+
+// Default season from local month: 3-5 spring, 6-8 summer, 9-11 autumn, 12-2 winter
+function getDefaultSeason() {
+  const m = new Date().getMonth() + 1;
+  if (m >= 3 && m <= 5) return 'spring';
+  if (m >= 6 && m <= 8) return 'summer';
+  if (m >= 9 && m <= 11) return 'autumn';
+  return 'winter';
+}
 
 // Age-group mood line (derived from birth year, current year 2026)
 const CURRENT_YEAR = 2026;
@@ -1319,29 +1341,30 @@ function getFitInfo() {
   return { h, w, hBand, bBand };
 }
 
-function getAutoLookBuild() {
-  const fit = getFitInfo();
-  if (!fit) return 'regular';
-  if (fit.bBand === 'slim') return 'slim';
-  if (fit.bBand === 'solid') return 'solid';
-  return 'regular';
+function getLookSeason() {
+  if (state.season && LOOKBOOK_SEASON_LABEL[state.season]) return state.season;
+  return getDefaultSeason();
 }
 
-function getLookBuild() {
-  if (state.lookBuild === 'slim' || state.lookBuild === 'regular' || state.lookBuild === 'solid') {
-    return state.lookBuild;
-  }
-  return getAutoLookBuild();
+// Crisp text on a full-color pill: dark ink on light swatches, white on dark swatches
+function swatchTextColor(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return '#111214';
+  const v = parseInt(m[1], 16);
+  const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.45 ? '#111214' : '#FFFFFF';
 }
 
 function renderLookbook(rem) {
   const g = state.gender === 'F' ? 'F' : 'M';
-  const build = getLookBuild();
+  const season = getLookSeason();
+  const seasonLabel = LOOKBOOK_SEASON_LABEL[season];
   const imgEl = document.getElementById('lookbook-img');
   const badgeEl = document.getElementById('lookbook-badge');
   const capEl = document.getElementById('lookbook-cap');
-  const src = LOOKBOOK_IMG[g][build];
-  const badgeText = (g === 'M' ? '남성' : '여성') + ' · ' + LOOKBOOK_BUILD_LABEL[build] + ' 체형 예시 룩북';
+  const src = LOOKBOOK_IMG[g][season];
+  const badgeText = (g === 'M' ? '남성' : '여성') + ' · ' + seasonLabel + ' 예시 룩북';
   if (badgeEl) badgeEl.textContent = badgeText;
   if (imgEl) {
     imgEl.alt = badgeText;
@@ -1354,11 +1377,14 @@ function renderLookbook(rem) {
       imgEl.src = src;
     }
   }
-  LOOKBOOK_BUILDS.forEach(function (k) {
+  LOOKBOOK_SEASONS.forEach(function (k) {
     const pill = document.getElementById('lb-' + k);
-    if (pill) pill.classList.toggle('active', k === build);
+    if (pill) pill.classList.toggle('active', k === season);
   });
-  if (capEl) capEl.textContent = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
+  if (capEl) {
+    const note = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
+    capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종');
+  }
 }
 
 function renderFitGuide() {
@@ -1566,7 +1592,7 @@ const state = {
   job: 'office',
   height: '',
   weight: '',
-  lookBuild: ''
+  season: ''
 };
 let lastResult = null;
 
@@ -1582,6 +1608,7 @@ function loadSaved() {
     const j = localStorage.getItem(LS_PREFIX + 'job');
     const ht = localStorage.getItem(LS_PREFIX + 'height');
     const wt = localStorage.getItem(LS_PREFIX + 'weight');
+    const sn = localStorage.getItem(LS_PREFIX + 'season');
     if (c === 'solar' || c === 'lunar') state.cal = c;
     if (g === 'M' || g === 'F') state.gender = g;
     if (y) state.year = parseInt(y, 10) || state.year;
@@ -1592,6 +1619,7 @@ function loadSaved() {
     if (j && JOBS[j]) state.job = j;
     if (ht !== null) state.height = ht;
     if (wt !== null) state.weight = wt;
+    if (sn && LOOKBOOK_SEASON_LABEL[sn]) state.season = sn;
   } catch (e) {}
 }
 function saveKey(k, v) {
@@ -1706,17 +1734,19 @@ function render() {
   // Remedy
   document.getElementById('res-diag').textContent = rem.diag;
   document.getElementById('lucky-colors').innerHTML = rem.colors.map(col =>
-    `<span class="swatch"><span class="swatch-circle" style="background:${col.c}"></span>${col.n}</span>`
+    `<span class="swatch color-pill" style="background:${col.c}; color:${swatchTextColor(col.c)}">${col.n}</span>`
   ).join('');
   document.getElementById('avoid-colors').innerHTML = rem.avoid.map(t =>
     `<span class="swatch avoid">${t}</span>`
   ).join('');
   document.getElementById('res-acc').textContent = rem.acc;
+  document.getElementById('res-homewear').textContent = rem.homewear;
 
   // Outfits (office baseline or job-specific set)
   const jobKey = JOBS[state.job] ? state.job : 'office';
   const jobLabel = JOBS[jobKey].label;
-  document.getElementById('outfit-card-title').textContent = `${state.gender === 'M' ? '남성' : '여성'} · ${jobLabel} · ${needInfo.name}(${needInfo.hanja}) 운빨 코디 4종`;
+  const seasonLabel = LOOKBOOK_SEASON_LABEL[getLookSeason()];
+  document.getElementById('outfit-card-title').textContent = `${state.gender === 'M' ? '남성' : '여성'} · ${jobLabel} · ${needInfo.name}(${needInfo.hanja}) · ${seasonLabel} 운빨 코디 4종`;
   document.getElementById('outfit-list').innerHTML = getOutfits(res.primaryNeed, state.gender, jobKey).map(([t, b]) =>
     `<div class="outfit-item"><div class="outfit-head">${t}</div><div class="outfit-body">${b}</div></div>`
   ).join('');
@@ -1774,19 +1804,18 @@ function onFitInput(e) {
   const val = e.target.value.trim();
   if (isH) state.height = val; else state.weight = val;
   saveKey(isH ? 'height' : 'weight', val);
-  state.lookBuild = '';
   renderFitGuide();
-  renderLookbook(REMEDY[lastResult ? lastResult.res.primaryNeed : 'metal']);
 }
 document.getElementById('in-height').addEventListener('input', onFitInput);
 document.getElementById('in-weight').addEventListener('input', onFitInput);
 
-LOOKBOOK_BUILDS.forEach(function (k) {
+LOOKBOOK_SEASONS.forEach(function (k) {
   const pill = document.getElementById('lb-' + k);
   if (!pill) return;
   pill.addEventListener('click', () => {
-    state.lookBuild = k;
-    renderLookbook(REMEDY[lastResult ? lastResult.res.primaryNeed : 'metal']);
+    state.season = k;
+    saveKey('season', k);
+    render();
   });
 });
 
