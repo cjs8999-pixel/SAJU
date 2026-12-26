@@ -570,6 +570,46 @@ input:focus, select:focus {
   color: var(--quiet);
   line-height: 1.4;
 }
+.age-mood {
+  margin: 0 0 10px;
+  background: var(--fill);
+  border-radius: var(--r-in);
+  padding: 13px 14px;
+}
+.age-mood-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.age-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.age-mood-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.age-mood-line {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+.age-mood-note {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
 .share-link-wrap {
   display: grid;
   gap: 8px;
@@ -737,6 +777,15 @@ input:focus, select:focus {
     <div class="card">
       <div class="card-title" id="outfit-card-title">운빨 코디 4종</div>
 
+      <div class="age-mood" id="age-mood" aria-live="polite">
+        <div class="age-mood-top">
+          <span class="age-badge" id="age-badge">4050</span>
+          <span class="age-mood-title">연령대 무드 한 줄</span>
+        </div>
+        <div class="age-mood-line" id="age-mood-line"></div>
+        <div class="age-mood-note">예시 룩북 사진은 40~50대 중심으로 제작되었어요. 코디 문구와 핏 가이드는 내 연령대에 맞춰 드려요.</div>
+      </div>
+
       <div class="fit-guide" id="fit-guide" aria-live="polite">
         <div class="fit-guide-title">체형별 핏 가이드</div>
         <div class="fit-tags" id="fit-tags"></div>
@@ -751,7 +800,7 @@ input:focus, select:focus {
         <div class="lookbook-pills" role="tablist" aria-label="체형별 룩북 미리보기">
           <button type="button" id="lb-slim" data-build="slim">슬림</button>
           <button type="button" id="lb-regular" data-build="regular" class="active">표준</button>
-          <button type="button" id="lb-solid" data-build="solid">탄탄</button>
+          <button type="button" id="lb-solid" data-build="solid">통통</button>
         </div>
       </div>
 
@@ -1212,7 +1261,7 @@ const FIT_GUIDE = {
   }
 };
 const FIT_HEIGHT_LABEL = { petite: '아담한 키', standard: '표준 키', tall: '큰 키' };
-const FIT_BUILD_LABEL = { slim: '슬림한 체형', balance: '표준 체형', solid: '탄탄한 체형' };
+const FIT_BUILD_LABEL = { slim: '슬림한 체형', balance: '표준 체형', solid: '통통한 체형' };
 
 // Body-type lookbook images (same-origin assets, no external calls)
 const LOOKBOOK_IMG = {
@@ -1220,7 +1269,30 @@ const LOOKBOOK_IMG = {
   F: { slim: 'assets/lookbook-women-slim.jpg', regular: 'assets/lookbook-women-regular.jpg', solid: 'assets/lookbook-women-solid.jpg' }
 };
 const LOOKBOOK_BUILDS = ['slim', 'regular', 'solid'];
-const LOOKBOOK_BUILD_LABEL = { slim: '슬림', regular: '표준', solid: '탄탄' };
+const LOOKBOOK_BUILD_LABEL = { slim: '슬림', regular: '표준', solid: '통통' };
+
+// Age-group mood line (derived from birth year, current year 2026)
+const CURRENT_YEAR = 2026;
+const AGE_MOODS = {
+  y2030: { badge: '2030', line: '트렌디하고 깔끔한 실루엣 · 과한 올드 핏은 피하고, 세미오버 실루엣과 깔끔한 스니커즈로 포인트를 주세요.' },
+  y4050: { badge: '4050', line: '깔끔하고 젊어 보이는 미니멀 핏 · 소재 두께감과 정돈된 어깨선으로 신뢰감을 올려 보세요.' },
+  y60:   { badge: '60대+', line: '편안하면서도 품격 있는 클래식 핏 · 얼굴 혈색을 살리는 부드러운 이너 톤에 가벼운 보온 아우터를 더해 보세요.' }
+};
+
+function getAgeGroup(sy) {
+  const age = CURRENT_YEAR - sy;
+  if (age < 40) return 'y2030';
+  if (age < 60) return 'y4050';
+  return 'y60';
+}
+
+function renderAgeMood(sy) {
+  const mood = AGE_MOODS[getAgeGroup(sy)];
+  const badgeEl = document.getElementById('age-badge');
+  const lineEl = document.getElementById('age-mood-line');
+  if (badgeEl) badgeEl.textContent = mood.badge;
+  if (lineEl) lineEl.textContent = mood.line;
+}
 
 function getOutfits(el, gender, job) {
   const g = gender === 'F' ? 'F' : 'M';
@@ -1240,8 +1312,10 @@ function getFitInfo() {
   const hBand = isM
     ? (h < 172 ? 'petite' : h >= 180 ? 'tall' : 'standard')
     : (h < 160 ? 'petite' : h >= 168 ? 'tall' : 'standard');
-  const bmi = w / ((h / 100) * (h / 100));
-  const bBand = bmi < 19.5 ? 'slim' : bmi >= 25 ? 'solid' : 'balance';
+  const base = (h / 100) * (h / 100);
+  const bmi = w / base;
+  const std = base * (isM ? 22 : 21);
+  const bBand = w >= std + 12 ? 'solid' : (w <= std - 7 || bmi < 19.5) ? 'slim' : 'balance';
   return { h, w, hBand, bBand };
 }
 
@@ -1647,6 +1721,7 @@ function render() {
     `<div class="outfit-item"><div class="outfit-head">${t}</div><div class="outfit-body">${b}</div></div>`
   ).join('');
   renderFitGuide();
+  renderAgeMood(sy);
 
   renderLookbook(rem);
 
