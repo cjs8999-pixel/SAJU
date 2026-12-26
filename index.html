@@ -528,9 +528,15 @@ input:focus, select:focus {
   will-change: transform;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
-/* '선택 컷 크게'(기본): 2×2 룩북(840×1120)의 한 칸(420×560, 3:4)이 프레임을 꽉 채우도록 확대·이동.
+/* '4컷 전체 보기'(기본)는 scale(1)로 2×2 네 컷을 온전히 보여 주고,
+   '선택 컷 크게'는 2×2 룩북(840×1120)의 한 칸(420×560, 3:4)이 프레임을 꽉 채우도록 확대·이동한다.
    2.06배는 가운데 흰 구분선(약 8px)까지 잘라내는 미세 크롭이고, 이동값 51.5% = 25% × 2.06. */
+.lookbook-stage.is-zoom { cursor: zoom-out; }
 .lookbook-stage.is-zoom #lookbook-img { transform: scale(2.06); }
 .lookbook-stage.is-zoom[data-job="office"] #lookbook-img { transform: translate(51.5%, 51.5%) scale(2.06); }
 .lookbook-stage.is-zoom[data-job="field"] #lookbook-img { transform: translate(-51.5%, 51.5%) scale(2.06); }
@@ -553,6 +559,7 @@ input:focus, select:focus {
   pointer-events: auto;
   transition: opacity 220ms ease-out 120ms, visibility 0s linear 0s;
 }
+.lookbook-stage.is-grid { cursor: pointer; }
 .lb-quad {
   position: relative;
   appearance: none;
@@ -957,7 +964,7 @@ input:focus, select:focus {
       <div class="lookbook-head">
         <div class="lookbook-headrow">
           <div class="lookbook-badge" id="lookbook-badge">남성 · 겨울 예시 룩북</div>
-          <button type="button" class="lb-mode-btn" id="btn-lb-mode" aria-label="룩북 4컷 전체 보기로 전환">4컷 전체 보기</button>
+          <button type="button" class="lb-mode-btn" id="btn-lb-mode" aria-label="선택한 컷 크게 보기로 전환">선택 컷 크게</button>
         </div>
         <div class="lookbook-pills" role="tablist" aria-label="사계절 룩북 미리보기">
           <button type="button" id="lb-spring" data-season="spring">봄</button>
@@ -968,7 +975,7 @@ input:focus, select:focus {
       </div>
 
       <div class="lookbook-wrap" id="lookbook-wrap">
-        <div class="lookbook-stage is-zoom" id="lookbook-stage" data-job="office">
+        <div class="lookbook-stage is-grid" id="lookbook-stage" data-job="office">
           <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북 · 사무·공직 룩">
           <div class="lookbook-grid" id="lookbook-grid" role="group" aria-label="직장·생활 콘셉트 룩북 선택" title="사진의 칸을 누르면 그 룩으로 크게 보여요">
             <button type="button" class="lb-quad active" id="lbq-office" data-job="office" aria-label="사무·공직 룩 선택" aria-pressed="true"></button>
@@ -1550,13 +1557,13 @@ function renderLookbook(rem) {
   renderLookbookQuadrants();
   if (capEl) {
     const note = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
-    const hint = lbZoomed ? '' : ' · 사진 칸을 누르면 그 룩으로 크게 보여요';
+    const hint = lbZoomed ? ' · 사진을 누르면 4컷 전체 보기로 돌아가요' : ' · 사진 칸을 누르면 그 룩으로 크게 보여요';
     capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종') + hint;
   }
 }
 
-// Lookbook view mode: true = '선택 컷 크게' (chosen look fills the frame), false = '4컷 전체 보기' (2×2 grid)
-let lbZoomed = true;
+// Lookbook view mode: true = '선택 컷 크게' (chosen look fills the frame), false = '4컷 전체 보기' (2×2 grid, default)
+let lbZoomed = false;
 
 function renderLookbookStage() {
   const stage = document.getElementById('lookbook-stage');
@@ -1999,8 +2006,9 @@ JOB_ORDER.forEach(function (k) {
 JOB_QUAD_ORDER.forEach(function (k) {
   const quad = document.getElementById('lbq-' + k);
   if (!quad) return;
-  quad.addEventListener('click', () => {
+  quad.addEventListener('click', (e) => {
     // 그리드에서 칸을 누르면 그 콘셉트를 고르고 바로 '선택 컷 크게'로 확대
+    e.stopPropagation();
     if (lbZoomed) return;
     state.job = k; saveKey('job', k); lbZoomed = true; syncInputs(); render();
   });
@@ -2008,6 +2016,15 @@ JOB_QUAD_ORDER.forEach(function (k) {
 const lbModeBtn = document.getElementById('btn-lb-mode');
 if (lbModeBtn) lbModeBtn.addEventListener('click', () => {
   lbZoomed = !lbZoomed;
+  syncInputs();
+  render();
+});
+const lbStageEl = document.getElementById('lookbook-stage');
+if (lbStageEl) lbStageEl.addEventListener('click', (e) => {
+  // 확대된 컷 사진 자체를 누르면 4컷 전체 보기로 복귀
+  if (!lbZoomed) return;
+  if (e.target && e.target.closest && e.target.closest('.lb-quad')) return;
+  lbZoomed = false;
   syncInputs();
   render();
 });
