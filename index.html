@@ -1463,6 +1463,19 @@ const LOOKBOOK_IMG = {
 };
 const LOOKBOOK_SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const LOOKBOOK_SEASON_LABEL = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+// Winter elemental lookbooks (85mm bokeh, 4 job cuts): assets/lookbook-{men|women}-winter-{wood|fire|earth|metal|water}.jpg?v=el1
+const LOOKBOOK_EL_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
+const LOOKBOOK_EL_VERSION = 'el1';
+function getLookbookElKey(primaryNeed) {
+  return LOOKBOOK_EL_KEYS.indexOf(primaryNeed) !== -1 ? primaryNeed : null;
+}
+function getLookbookSrc(g, season, primaryNeed) {
+  const elKey = getLookbookElKey(primaryNeed);
+  if (season === 'winter' && elKey) {
+    return 'assets/lookbook-' + (g === 'M' ? 'men' : 'women') + '-winter-' + elKey + '.jpg?v=' + LOOKBOOK_EL_VERSION;
+  }
+  return LOOKBOOK_IMG[g][season];
+}
 
 // Default season from local month: 3-5 spring, 6-8 summer, 9-11 autumn, 12-2 winter
 function getDefaultSeason() {
@@ -1536,24 +1549,33 @@ function swatchTextColor(hex) {
   return lum > 0.45 ? '#111214' : '#FFFFFF';
 }
 
-function renderLookbook(rem) {
+function renderLookbook(rem, primaryNeed) {
   const g = state.gender === 'F' ? 'F' : 'M';
   const season = getLookSeason();
   const seasonLabel = LOOKBOOK_SEASON_LABEL[season];
+  const genderLabel = g === 'M' ? '남성' : '여성';
+  const elKey = getLookbookElKey(primaryNeed);
+  const useEl = season === 'winter' && !!elKey;
+  const elLabel = useEl ? EL_INFO[elKey].name + '(' + EL_INFO[elKey].hanja + ')' : '';
   const imgEl = document.getElementById('lookbook-img');
   const badgeEl = document.getElementById('lookbook-badge');
   const capEl = document.getElementById('lookbook-cap');
-  const src = LOOKBOOK_IMG[g][season];
+  const src = getLookbookSrc(g, season, primaryNeed);
   const jobKey = JOBS[state.job] ? state.job : 'office';
-  const badgeText = (g === 'M' ? '남성' : '여성') + ' · ' + seasonLabel + ' 예시 룩북';
+  const jobLabel = JOBS[jobKey].label;
+  const badgeText = genderLabel + ' · ' + seasonLabel + (elLabel ? ' · ' + elLabel : '') + ' 예시 룩북';
   if (badgeEl) badgeEl.textContent = badgeText;
   if (imgEl) {
-    imgEl.alt = badgeText + ' · ' + JOBS[jobKey].label + ' 룩';
+    imgEl.alt = '운빨룩 ' + genderLabel + ' ' + seasonLabel + (elLabel ? ' ' + elLabel : '') + ' ' + jobLabel + ' 룩';
     if (imgEl.getAttribute('data-src') !== src) {
       imgEl.setAttribute('data-src', src);
+      const baseFallback = LOOKBOOK_IMG[g][season];
       imgEl.onerror = function () {
-        imgEl.onerror = null;
-        imgEl.src = g === 'M' ? MEN_IMG : WOMEN_IMG;
+        imgEl.onerror = function () {
+          imgEl.onerror = null;
+          imgEl.src = g === 'M' ? MEN_IMG : WOMEN_IMG;
+        };
+        imgEl.src = baseFallback;
       };
       imgEl.src = src;
     }
@@ -1564,7 +1586,9 @@ function renderLookbook(rem) {
   });
   renderLookbookQuadrants();
   if (capEl) {
-    const note = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
+    const note = useEl
+      ? '실제 예시 룩북 (' + elLabel + ' 기운 · ' + genderLabel + ' ' + seasonLabel + ' 4종 · 사무·현장·자유복·미팅 85mm 보케 컷)'
+      : (rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '');
     const hint = lbZoomed ? ' · 사진을 누르면 4컷 전체 보기로 돌아가요' : ' · 사진 칸을 누르면 그 룩으로 크게 보여요';
     capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종') + hint;
   }
@@ -1966,7 +1990,7 @@ function render() {
   renderFitGuide();
   renderAgeMood(sy);
 
-  renderLookbook(rem);
+  renderLookbook(rem, res.primaryNeed);
 
   const pStr = res.pillars.map(p => STEMS[p.stem] + BRANCHES[p.branch]).join('·');
   const shareEl = document.getElementById('share-text-box');
