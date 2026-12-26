@@ -252,9 +252,37 @@ input:focus, select:focus {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 120ms ease-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 120ms ease-out, filter 120ms ease-out;
 }
-.btn-main:active { transform: scale(.98); }
+.btn-main:active { transform: scale(0.965); filter: brightness(0.94); }
+.btn-main:disabled { cursor: default; }
+.btn-main.is-loading { pointer-events: none; }
+.btn-main.is-loading:active { transform: none; filter: none; }
+.btn-calc-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  opacity: 0.85;
+  animation: btnSpin 620ms linear infinite;
+}
+.btn-main.is-loading .btn-calc-spinner { display: inline-block; }
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+@keyframes cardPopIn {
+  from { opacity: 0.35; transform: translateY(14px) scale(0.988); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+#result-summary { scroll-margin-top: 14px; }
+#result-area.is-revealing {
+  animation: cardPopIn 420ms cubic-bezier(.22, .9, .3, 1) both;
+  transform-origin: 50% 0;
+}
 .btn-sub {
   appearance: none;
   border: 0;
@@ -582,6 +610,9 @@ input:focus, select:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   #lookbook-img { transition: none; }
+  .btn-main, .btn-sub { transition: none; }
+  .btn-calc-spinner { animation: none; }
+  #result-area.is-revealing { animation: none; }
 }
 .lookbook-cap {
   padding: 10px 12px;
@@ -883,14 +914,14 @@ input:focus, select:focus {
           </div>
         </div>
 
-        <button type="button" class="btn-main" id="btn-calc">오행 · 코디 분석하기</button>
+        <button type="button" class="btn-main" id="btn-calc"><span class="btn-calc-spinner" aria-hidden="true"></span><span id="btn-calc-text">오행 · 코디 분석하기</span></button>
       </div>
       <div class="error" id="err-box"></div>
     </div>
   </div>
 
-  <div class="col-right">
-    <div class="card">
+  <div class="col-right" id="result-area">
+    <div class="card" id="result-summary">
       <div class="hero-stat">
         <div>
           <div class="hero-sub" id="res-date-line">-</div>
@@ -2018,7 +2049,16 @@ document.getElementById('in-leap').addEventListener('change', (e) => {
 document.getElementById('in-hour').addEventListener('change', (e) => {
   state.hour = e.target.value; saveKey('hour', state.hour); render();
 });
-document.getElementById('btn-calc').addEventListener('click', () => {
+const btnCalc = document.getElementById('btn-calc');
+const btnCalcText = document.getElementById('btn-calc-text');
+const resultArea = document.getElementById('result-area');
+const resultSummary = document.getElementById('result-summary');
+const CALC_LABEL = '오행 · 코디 분석하기';
+const CALC_LOADING_LABEL = '오행 · 코디 분석 중…';
+const CALC_BEAT_MS = 380;
+let calcTimer = null;
+btnCalc.addEventListener('click', () => {
+  if (btnCalc.classList.contains('is-loading')) return;
   state.year = parseInt(document.getElementById('in-year').value, 10);
   state.month = parseInt(document.getElementById('in-month').value, 10);
   state.day = parseInt(document.getElementById('in-day').value, 10);
@@ -2026,8 +2066,32 @@ document.getElementById('btn-calc').addEventListener('click', () => {
   state.leap = document.getElementById('in-leap').checked;
   saveKey('year', state.year); saveKey('month', state.month); saveKey('day', state.day);
   saveKey('hour', state.hour); saveKey('leap', state.leap ? '1' : '0');
-  syncInputs(); render();
-  showToast('분석을 새로 반영했어요!');
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  btnCalc.disabled = true;
+  btnCalc.classList.add('is-loading');
+  btnCalc.setAttribute('aria-busy', 'true');
+  if (btnCalcText) btnCalcText.textContent = CALC_LOADING_LABEL;
+  clearTimeout(calcTimer);
+  calcTimer = setTimeout(() => {
+    syncInputs();
+    render();
+    btnCalc.disabled = false;
+    btnCalc.classList.remove('is-loading');
+    btnCalc.removeAttribute('aria-busy');
+    if (btnCalcText) btnCalcText.textContent = CALC_LABEL;
+    const errBox = document.getElementById('err-box');
+    if (errBox && errBox.style.display === 'block') return;
+    if (resultArea) {
+      resultArea.classList.remove('is-revealing');
+      void resultArea.offsetWidth;
+      resultArea.classList.add('is-revealing');
+    }
+    if (resultSummary) {
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resultSummary.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+    showToast('분석을 새로 반영했어요!');
+  }, CALC_BEAT_MS);
 });
 JOB_ORDER.forEach(function (k) {
   const chip = document.getElementById('job-' + k);
