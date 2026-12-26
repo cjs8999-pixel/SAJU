@@ -488,11 +488,124 @@ input:focus, select:focus {
   display: block;
   height: auto;
 }
+.lookbook-stage {
+  position: relative;
+}
+.lookbook-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.lb-quad {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(16, 18, 24, 0.34);
+  box-shadow: inset 0 0 0 0 #FFFFFF, inset 0 0 0 0 #E65C40;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 180ms ease-out, box-shadow 180ms ease-out;
+}
+.lb-quad:focus-visible {
+  outline: 2px solid #E65C40;
+  outline-offset: -8px;
+}
+.lb-quad.active {
+  background: rgba(16, 18, 24, 0);
+  box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 6px #E65C40;
+  z-index: 1;
+}
+@media (hover: hover) {
+  .lb-quad:not(.active):hover { background: rgba(16, 18, 24, 0.2); }
+  .lb-quad:not(.active):hover .lb-quad-label { opacity: 1; }
+}
+.lb-quad-label {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-block;
+  max-width: calc(100% - 20px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(16, 18, 24, 0.52);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: background 180ms ease-out, color 180ms ease-out, opacity 180ms ease-out, transform 180ms ease-out;
+}
+.lb-quad.active .lb-quad-label {
+  color: #FFFFFF;
+  background: #E65C40;
+  opacity: 1;
+  box-shadow: 0 2px 10px rgba(16, 18, 24, 0.28);
+  text-shadow: 0 1px 1px rgba(90, 24, 8, 0.45);
+  transform: translateY(-1px);
+}
 .lookbook-cap {
   padding: 10px 12px;
   font-size: 12px;
   color: var(--quiet);
   line-height: 1.4;
+}
+.budget-guide {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+.budget-guide .sub-label {
+  margin: 0 0 2px;
+}
+.budget-rows {
+  display: grid;
+  gap: 6px;
+}
+.budget-row {
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.budget-tier {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.budget-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.budget-range {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fire);
+}
+.budget-body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.budget-note {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--faint);
 }
 .chip-grid {
   display: grid;
@@ -802,6 +915,25 @@ input:focus, select:focus {
 
       <div class="outfit-list" id="outfit-list"></div>
 
+      <div class="budget-guide" id="budget-guide" aria-label="예산대별 브랜드 참고">
+        <div class="sub-label">예산대별 브랜드 참고</div>
+        <div class="budget-rows">
+          <div class="budget-row">
+            <div class="budget-tier"><span class="budget-name">가성비</span><span class="budget-range">10~20만 원대</span></div>
+            <div class="budget-body">무신사 스탠다드 · 유니클로 · 스파오 기본템으로 색 조합부터 가볍게</div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-tier"><span class="budget-name">실속</span><span class="budget-range">30~50만 원대</span></div>
+            <div class="budget-body">지오다노 · 자라 · COS · 헤지스(남) / 올리비아로렌·마시모두띠(여)로 핏·소재 밸런스</div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-tier"><span class="budget-name">품격</span><span class="budget-range">60만 원+</span></div>
+            <div class="budget-body">타임·시스템·띠어리 등 백화점 울/캐시미어 라인으로 깔끔한 실루엣 완성</div>
+          </div>
+        </div>
+        <div class="budget-note">실제 상품 가격은 시기·할인에 따라 다릅니다.</div>
+      </div>
+
       <div class="lookbook-head">
         <div class="lookbook-badge" id="lookbook-badge">남성 · 겨울 예시 룩북</div>
         <div class="lookbook-pills" role="tablist" aria-label="사계절 룩북 미리보기">
@@ -813,7 +945,15 @@ input:focus, select:focus {
       </div>
 
       <div class="lookbook-wrap" id="lookbook-wrap">
-        <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북">
+        <div class="lookbook-stage" id="lookbook-stage">
+          <img id="lookbook-img" src="assets/lookbook-men-winter.jpg" alt="운빨룩 사계절 예시 룩북">
+          <div class="lookbook-grid" id="lookbook-grid" role="group" aria-label="직장·생활 콘셉트 룩북 선택" title="사진의 칸을 눌러 직장·생활 콘셉트를 바꿔 보세요">
+            <button type="button" class="lb-quad active" id="lbq-office" data-job="office" aria-label="사무·공직 룩 선택" aria-pressed="true"><span class="lb-quad-label">사무·공직</span></button>
+            <button type="button" class="lb-quad" id="lbq-field" data-job="field" aria-label="현장·자영업 룩 선택" aria-pressed="false"><span class="lb-quad-label">현장·자영업</span></button>
+            <button type="button" class="lb-quad" id="lbq-casual" data-job="casual" aria-label="자유복·캐주얼 룩 선택" aria-pressed="false"><span class="lb-quad-label">자유복·캐주얼</span></button>
+            <button type="button" class="lb-quad" id="lbq-sales" data-job="sales" aria-label="영업·미팅 룩 선택" aria-pressed="false"><span class="lb-quad-label">영업·미팅</span></button>
+          </div>
+        </div>
         <div class="lookbook-cap" id="lookbook-cap"></div>
       </div>
 
@@ -1024,6 +1164,8 @@ const JOBS = {
   casual: { label: '자유복·캐주얼' }
 };
 const JOB_ORDER = ['office', 'sales', 'field', 'casual'];
+// 2x2 lookbook quadrant order (row-major): top-left office, top-right field, bottom-left casual, bottom-right sales
+const JOB_QUAD_ORDER = ['office', 'field', 'casual', 'sales'];
 const SHARE_URL = 'https://cjs8999-pixel.github.io/SAJU/';
 
 // Outfit sets for sales / field / casual — matched to each element's colors and gender
@@ -1381,10 +1523,21 @@ function renderLookbook(rem) {
     const pill = document.getElementById('lb-' + k);
     if (pill) pill.classList.toggle('active', k === season);
   });
+  renderLookbookQuadrants();
   if (capEl) {
     const note = rem ? (g === 'M' ? rem.lookbookNoteM : rem.lookbookNoteF) : '';
     capEl.textContent = note.replace('겨울 4종', seasonLabel + ' 4종');
   }
+}
+
+function renderLookbookQuadrants() {
+  JOB_QUAD_ORDER.forEach(function (k) {
+    const q = document.getElementById('lbq-' + k);
+    if (!q) return;
+    const on = state.job === k;
+    q.classList.toggle('active', on);
+    q.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
 function renderFitGuide() {
@@ -1648,6 +1801,7 @@ function syncInputs() {
     const chip = document.getElementById('job-' + k);
     if (chip) chip.classList.toggle('active', state.job === k);
   });
+  renderLookbookQuadrants();
   document.getElementById('in-height').value = state.height;
   document.getElementById('in-weight').value = state.weight;
 }
@@ -1796,6 +1950,14 @@ JOB_ORDER.forEach(function (k) {
   const chip = document.getElementById('job-' + k);
   if (!chip) return;
   chip.addEventListener('click', () => {
+    state.job = k; saveKey('job', k); syncInputs(); render();
+  });
+});
+JOB_QUAD_ORDER.forEach(function (k) {
+  const quad = document.getElementById('lbq-' + k);
+  if (!quad) return;
+  quad.addEventListener('click', () => {
+    if (state.job === k) return;
     state.job = k; saveKey('job', k); syncInputs(); render();
   });
 });
