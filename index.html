@@ -446,6 +446,104 @@ input:focus, select:focus {
   color: var(--quiet);
   line-height: 1.4;
 }
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.chip-grid .chip {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.fit-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fit-inputs input {
+  text-align: center;
+}
+.fit-guide {
+  display: none;
+  margin: 0 0 10px;
+  background: var(--fill);
+  border-radius: var(--r-in);
+  padding: 13px 14px;
+}
+.fit-guide.show {
+  display: block;
+}
+.fit-guide-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.fit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.fit-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fit-tag-measure {
+  color: var(--quiet);
+}
+.fit-rows {
+  display: grid;
+  gap: 7px;
+}
+.fit-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fit-row b {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  padding-top: 1px;
+}
+.fit-row span {
+  color: var(--text);
+}
+.fit-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.share-link-wrap {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.share-link-box {
+  background: var(--fill);
+  border-radius: var(--r-in);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: pointer;
+}
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -539,6 +637,24 @@ input:focus, select:focus {
           </div>
         </div>
 
+        <div class="field">
+          <label>직장 · 생활 컨셉</label>
+          <div class="chip-grid" role="tablist" aria-label="직장 · 생활 컨셉 선택">
+            <button type="button" class="chip active" id="job-office" data-job="office">사무·공직</button>
+            <button type="button" class="chip" id="job-sales" data-job="sales">영업·미팅</button>
+            <button type="button" class="chip" id="job-field" data-job="field">현장·자영업</button>
+            <button type="button" class="chip" id="job-casual" data-job="casual">자유복·캐주얼</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="in-height">키 · 몸무게 (선택 · 체형 핏 추천)</label>
+          <div class="fit-inputs">
+            <input type="number" id="in-height" min="120" max="220" step="1" placeholder="키 (cm)" inputmode="numeric" aria-label="키(cm)">
+            <input type="number" id="in-weight" min="30" max="200" step="1" placeholder="몸무게 (kg)" inputmode="numeric" aria-label="몸무게(kg)">
+          </div>
+        </div>
+
         <button type="button" class="btn-main" id="btn-calc">오행 · 코디 분석하기</button>
       </div>
       <div class="error" id="err-box"></div>
@@ -575,7 +691,15 @@ input:focus, select:focus {
     </div>
 
     <div class="card">
-      <div class="card-title" id="outfit-card-title">상황별 겨울 개운 코디 4종</div>
+      <div class="card-title" id="outfit-card-title">운빨 코디 4종</div>
+
+      <div class="fit-guide" id="fit-guide" aria-live="polite">
+        <div class="fit-guide-title">체형별 핏 가이드</div>
+        <div class="fit-tags" id="fit-tags"></div>
+        <div class="fit-rows" id="fit-rows"></div>
+        <div class="fit-note">키·몸무게는 이 기기에만 저장되고 어디에도 보내지 않아요.</div>
+      </div>
+
       <div class="outfit-list" id="outfit-list"></div>
 
       <div class="lookbook-wrap" id="lookbook-wrap">
@@ -586,6 +710,11 @@ input:focus, select:focus {
       <div class="sub-label">공유 · 댓글용 한 줄 문구</div>
       <div id="share-text-box" style="background:var(--fill); border-radius:var(--r-in); padding:12px 14px; font-size:13.5px; line-height:1.55; user-select:all; -webkit-user-select:all;"></div>
       <button type="button" class="btn-sub" id="btn-copy-web" style="margin-top:10px;">문구 복사하기</button>
+
+      <div class="share-link-wrap">
+        <button type="button" class="btn-main" id="btn-copy-link">공유 링크 복사</button>
+        <div class="share-link-box" id="share-link-box" role="textbox" aria-label="운빨룩 공유 링크" tabindex="0">https://cjs8999-pixel.github.io/SAJU/</div>
+      </div>
     </div>
 
     <div class="card" style="text-align:center; padding:16px 18px;">
@@ -772,6 +901,316 @@ const REMEDY = {
   }
 };
 
+// Workplace / lifestyle concepts (office uses the REMEDY outfits above as baseline)
+const JOBS = {
+  office: { label: '사무·공직' },
+  sales:  { label: '영업·미팅' },
+  field:  { label: '현장·자영업' },
+  casual: { label: '자유복·캐주얼' }
+};
+const JOB_ORDER = ['office', 'sales', 'field', 'casual'];
+const SHARE_URL = 'https://cjs8999-pixel.github.io/SAJU/';
+
+// Outfit sets for sales / field / casual — matched to each element's colors and gender
+const JOB_OUTFITS = {
+  sales: {
+    metal: {
+      M: [
+        ['① 평일 영업·상담 · 신뢰 화이트', '라이트그레이 블레이저 + 화이트 옥스퍼드 셔츠 + 차콜 슬랙스 + 블랙 로퍼 + 실버 메탈 시계'],
+        ['② 한파 외근·미팅 · 스마트 워밍', '차콜 헤비 숏패딩 + 화이트 하프집업 니트 + 라이트그레이 슬랙스 + 그레이 방한 스니커즈'],
+        ['③ 비즈니스 캐주얼 미팅 · 깔끔 캐주얼', '실버그레이 마일드 블레이저 + 화이트 피케 니트 + 차콜 치노팬츠 + 화이트 스니커즈'],
+        ['④ 계약·발표날 · 단정 에이스', '차콜 싱글 블레이저 + 화이트 셔츠 + 라이트그레이 슬랙스 + 블랙 더비 슈즈 + 실버 손목시계']
+      ],
+      F: [
+        ['① 평일 영업·상담 · 세련된 신뢰', '라이트그레이 테일러드 자켓 + 화이트 실크 블라우스 + 차콜 스트레이트 슬랙스 + 블랙 로퍼'],
+        ['② 한파 외근·미팅 · 오프화이트 워밍', '오프화이트 숏패딩 + 실버그레이 니트 + 차콜 기모 슬랙스 + 화이트 앵클부츠'],
+        ['③ 비즈니스 캐주얼 미팅 · 부드러운 실버', '실버그레이 트위드 자켓 + 화이트 라운드 니트 + 차콜 와이드 팬츠 + 실버 귀걸이'],
+        ['④ 계약·식사 자리 · 우아한 모던', '차콜 미디 자켓 + 화이트 블라우스 + 라이트그레이 플리츠 스커트 + 블랙 펌프스 + 실버 목걸이']
+      ]
+    },
+    water: {
+      M: [
+        ['① 평일 영업·상담 · 믿음의 네이비', '네이비 블레이저 + 화이트 셔츠 + 딥블루 니트 베스트 + 슬레이트 슬랙스 + 블랙 로퍼'],
+        ['② 한파 외근·미팅 · 방한 네이비', '네이비 롱 다운 + 블랙 목폴라 + 슬레이트 기모 슬랙스 + 블랙 방한 로퍼'],
+        ['③ 비즈니스 캐주얼 미팅 · 딥블루 무드', '딥블루 셔켓 + 블랙 라운드 니트 + 네이비 치노팬츠 + 네이비 스니커즈'],
+        ['④ 계약·발표날 · 차분한 포멀', '네이비 수트 자켓 + 딥블루 셔츠 + 블랙 슬랙스 + 블랙 더비 슈즈 + 블루 다이얼 시계']
+      ],
+      F: [
+        ['① 평일 영업·상담 · 지적인 네이비', '네이비 테일러드 자켓 + 화이트 블라우스 + 슬레이트 슬랙스 + 블랙 로퍼'],
+        ['② 한파 외근·미팅 · 딥네이비 워밍', '딥네이비 숏패딩 + 슬레이트 터틀넥 + 블랙 기모 슬랙스 + 블랙 앵클부츠'],
+        ['③ 비즈니스 캐주얼 미팅 · 블루 레이어드', '딥블루 트위드 자켓 + 네이비 스트라이프 니트 + 블랙 스트레이트 팬츠 + 실버 귀걸이'],
+        ['④ 계약·식사 자리 · 시크 블랙', '블랙 미디 자켓 + 딥블루 실크 블라우스 + 네이비 미디 스커트 + 블랙 펌프스']
+      ]
+    },
+    wood: {
+      M: [
+        ['① 평일 영업·상담 · 편안한 카키', '카키 블레이저 + 아이보리 옥스퍼드 셔츠 + 올리브그린 슬랙스 + 다크브라운 로퍼'],
+        ['② 한파 외근·미팅 · 윈터 올리브', '포레스트 롱패딩 + 오트밀 하프집업 니트 + 카키 기모 슬랙스 + 브라운 방한화'],
+        ['③ 비즈니스 캐주얼 미팅 · 세이지 포인트', '세이지 셔켓 + 크림 피케 니트 + 카키 치노팬츠 + 아이보리 스니커즈'],
+        ['④ 계약·발표날 · 그린 신뢰감', '포레스트 블레이저 + 크림 셔츠 + 카키 슬랙스 + 다크브라운 더비 슈즈 + 가죽 스트랩 시계']
+      ],
+      F: [
+        ['① 평일 영업·상담 · 우아한 올리브', '올리브그린 테일러드 자켓 + 크림 실크 블라우스 + 카키 스트레이트 슬랙스 + 다크브라운 로퍼'],
+        ['② 한파 외근·미팅 · 카키 워밍', '카키 숏패딩 + 세이지 니트 + 다크올리브 기모 팬츠 + 브라운 앵클부츠'],
+        ['③ 비즈니스 캐주얼 미팅 · 세이지 트위드', '세이지 트위드 자켓 + 아이보리 라운드 니트 + 카키 와이드 팬츠 + 골드 귀걸이'],
+        ['④ 계약·식사 자리 · 포레스트 클래식', '포레스트 미디 자켓 + 크림 블라우스 + 올리브 미디 스커트 + 다크브라운 부츠']
+      ]
+    },
+    fire: {
+      M: [
+        ['① 평일 영업·상담 · 포인트 버건디', '차콜 블레이저 + 딥버건디 니트 폴로 + 크림 슬랙스 + 브라운 로퍼'],
+        ['② 한파 외근·미팅 · 웜 톤업', '다크브라운 패딩 + 버건디 머플러 + 크림 하프집업 니트 + 차콜 기모 슬랙스'],
+        ['③ 비즈니스 캐주얼 미팅 · 따뜻한 테라코타', '오트밀 셔켓 + 테라코타 라운드 니트 + 블랙 치노팬츠 + 화이트 스니커즈'],
+        ['④ 계약·발표날 · 호감 버건디', '네이비 블레이저 + 크림 셔츠 + 딥버건디 니트 베스트 + 다크브라운 슬랙스 + 브라운 더비 슈즈']
+      ],
+      F: [
+        ['① 평일 영업·상담 · 따뜻한 클래식', '카멜 테일러드 자켓 + 크림 블라우스 + 로즈브라운 스트레이트 슬랙스 + 골드 시계'],
+        ['② 한파 외근·미팅 · 크림 톤업', '카멜 숏패딩 + 아이보리 니트 + 테라코타 머플러 + 다크브라운 기모 팬츠'],
+        ['③ 비즈니스 캐주얼 미팅 · 로즈 트위드', '로즈브라운 트위드 자켓 + 크림 라운드 니트 + 오트밀 와이드 팬츠 + 골드 귀걸이'],
+        ['④ 계약·식사 자리 · 주인공 버건디', '딥버건디 미디 자켓 + 크림 실크 블라우스 + 웜베이지 미디 스커트 + 블랙 앵클부츠 + 골드 목걸이']
+      ]
+    },
+    earth: {
+      M: [
+        ['① 평일 영업·상담 · 젠틀 카멜', '카멜 블레이저 + 오트밀 셔츠 + 다크브라운 슬랙스 + 브라운 로퍼 + 브라운 가죽 시계'],
+        ['② 한파 외근·미팅 · 웜 베이지', '다크브라운 롱패딩 + 웜베이지 하프집업 니트 + 카멜 기모 슬랙스 + 브라운 방한화'],
+        ['③ 비즈니스 캐주얼 미팅 · 어스톤 캐주얼', '웜베이지 셔켓 + 브라운 피케 니트 + 오트밀 치노팬츠 + 크림 스니커즈'],
+        ['④ 계약·발표날 · 믿음직한 카멜', '다크브라운 블레이저 + 오트밀 셔츠 + 웜베이지 슬랙스 + 브라운 더비 슈즈']
+      ],
+      F: [
+        ['① 평일 영업·상담 · 정석 카멜 톤온톤', '카멜 테일러드 자켓 + 크림 블라우스 + 브라운 스트레이트 슬랙스 + 브라운 로퍼 + 골드 시계'],
+        ['② 한파 외근·미팅 · 포근한 오트밀', '오트밀 숏패딩 + 웜베이지 니트 + 다크브라운 기모 팬츠 + 브라운 앵클부츠'],
+        ['③ 비즈니스 캐주얼 미팅 · 모카 무드', '다크브라운 트위드 자켓 + 오트밀 라운드 니트 + 카멜 와이드 팬츠 + 골드 귀걸이'],
+        ['④ 계약·식사 자리 · 고급스러운 카멜', '카멜 미디 코트 + 크림 실크 블라우스 + 다크브라운 미디 스커트 + 브라운 부츠']
+      ]
+    }
+  },
+  field: {
+    metal: {
+      M: [
+        ['① 현장·매장 기본 · 활동 화이트', '차콜 경량 패딩 조끼 + 화이트 기모 맨투맨 + 라이트그레이 워크팬츠 + 그레이 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 에이스', '차콜 헤비 패딩 + 화이트 기모 하프집업 + 라이트그레이 기모 팬츠 + 그레이 방한 워크부츠 + 방한 장갑'],
+        ['③ 주말 나들이 · 꾸안꾸 캐주얼', '실버그레이 바람막이 + 화이트 맨투맨 + 차콜 카고팬츠 + 화이트 스니커즈'],
+        ['④ 거래처·모임 · 단정 캐주얼', '차콜 숏패딩 + 화이트 니트 + 라이트그레이 슬랙스 + 블랙 스니커즈']
+      ],
+      F: [
+        ['① 현장·매장 기본 · 가벼운 활동', '라이트그레이 경량 패딩 + 화이트 기모 니트 + 차콜 워크팬츠 + 그레이 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 화이트', '오프화이트 롱패딩 + 실버그레이 기모 터틀넥 + 차콜 기모 팬츠 + 화이트 방한부츠'],
+        ['③ 주말 나들이 · 캐주얼 실버', '실버그레이 플리스 + 화이트 맨투맨 + 차콜 조거팬츠 + 그레이 스니커즈'],
+        ['④ 거래처·모임 · 깔끔 단정', '차콜 숏패딩 + 화이트 니트 + 라이트그레이 스트레이트 팬츠 + 블랙 앵클부츠']
+      ]
+    },
+    water: {
+      M: [
+        ['① 현장·매장 기본 · 든든 네이비', '네이비 경량 패딩 + 블랙 기모 맨투맨 + 슬레이트 워크팬츠 + 블랙 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 올블랙', '블랙 롱패딩 + 딥네이비 기모 하프집업 + 블랙 기모 워크팬츠 + 블랙 방한부츠'],
+        ['③ 주말 나들이 · 딥블루 캐주얼', '딥블루 바람막이 + 네이비 맨투맨 + 블랙 카고팬츠 + 네이비 스니커즈'],
+        ['④ 거래처·모임 · 차분한 마무리', '네이비 숏패딩 + 블랙 니트 + 슬레이트 슬랙스 + 블랙 스니커즈']
+      ],
+      F: [
+        ['① 현장·매장 기본 · 가벼운 네이비', '네이비 경량 패딩 + 슬레이트 기모 니트 + 블랙 워크팬츠 + 블랙 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 딥네이비', '딥네이비 롱패딩 + 블랙 기모 터틀넥 + 슬레이트 기모 팬츠 + 블랙 방한부츠'],
+        ['③ 주말 나들이 · 블루 캐주얼', '딥블루 플리스 + 네이비 맨투맨 + 블랙 조거팬츠 + 화이트 스니커즈'],
+        ['④ 거래처·모임 · 깔끔 블랙', '블랙 숏패딩 + 슬레이트 니트 + 네이비 스트레이트 팬츠 + 블랙 앵클부츠']
+      ]
+    },
+    wood: {
+      M: [
+        ['① 현장·매장 기본 · 든든 카키', '올리브 경량 패딩 + 카키 기모 맨투맨 + 카키 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 윈터 포레스트', '카키 헤비 패딩 + 포레스트 기모 하프집업 + 다크올리브 기모 워크팬츠 + 브라운 방한 워크부츠'],
+        ['③ 주말 나들이 · 네이처 캐주얼', '올리브 필드자켓 + 세이지 맨투맨 + 베이지 카고팬츠 + 아이보리 스니커즈'],
+        ['④ 거래처·모임 · 내추럴 단정', '포레스트 숏패딩 + 크림 니트 + 카키 슬랙스 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 현장·매장 기본 · 가벼운 카키', '올리브 경량 패딩 + 세이지 기모 니트 + 카키 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 올리브', '포레스트 롱패딩 + 카키 기모 터틀넥 + 다크올리브 기모 팬츠 + 브라운 방한부츠'],
+        ['③ 주말 나들이 · 세이지 캐주얼', '카키 플리스 + 세이지 맨투맨 + 올리브 조거팬츠 + 아이보리 스니커즈'],
+        ['④ 거래처·모임 · 차분한 그린', '포레스트 숏패딩 + 크림 니트 + 카키 스트레이트 팬츠 + 브라운 앵클부츠']
+      ]
+    },
+    fire: {
+      M: [
+        ['① 현장·매장 기본 · 활기 버건디', '차콜 경량 패딩 + 딥버건디 기모 맨투맨 + 차콜 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 웜 방한', '다크브라운 헤비 패딩 + 테라코타 기모 하프집업 + 차콜 기모 워크팬츠 + 브라운 방한부츠'],
+        ['③ 주말 나들이 · 따뜻한 브릭', '오트밀 필드자켓 + 테라코타 맨투맨 + 블랙 카고팬츠 + 화이트 스니커즈'],
+        ['④ 거래처·모임 · 호감 버건디', '다크브라운 숏패딩 + 크림 니트 + 딥버건디 머플러 + 차콜 슬랙스 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 현장·매장 기본 · 가벼운 웜톤', '다크브라운 경량 패딩 + 크림 기모 니트 + 차콜 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 버건디', '딥버건디 롱패딩 + 크림 기모 터틀넥 + 테라코타 기모 팬츠 + 다크브라운 방한부츠'],
+        ['③ 주말 나들이 · 테라코타 캐주얼', '로즈브라운 플리스 + 크림 맨투맨 + 오트밀 조거팬츠 + 아이보리 스니커즈'],
+        ['④ 거래처·모임 · 부드러운 크림', '딥버건디 숏패딩 + 크림 니트 + 차콜 스트레이트 팬츠 + 브라운 앵클부츠']
+      ]
+    },
+    earth: {
+      M: [
+        ['① 현장·매장 기본 · 믿음직 카멜', '카멜 경량 패딩 + 오트밀 기모 맨투맨 + 다크브라운 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 웜 베이지 방한', '다크브라운 헤비 패딩 + 웜베이지 기모 하프집업 + 다크브라운 기모 워크팬츠 + 브라운 방한 워크부츠'],
+        ['③ 주말 나들이 · 어스톤 캐주얼', '웜베이지 필드자켓 + 브라운 맨투맨 + 차콜 카고팬츠 + 크림 스니커즈'],
+        ['④ 거래처·모임 · 단단한 신뢰', '카멜 숏패딩 + 오트밀 니트 + 다크브라운 슬랙스 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 현장·매장 기본 · 포근한 베이지', '웜베이지 경량 패딩 + 오트밀 기모 니트 + 다크브라운 워크팬츠 + 브라운 미끄럼방지 스니커즈'],
+        ['② 한파 현장·새벽 · 방한 오트밀', '다크브라운 롱패딩 + 웜베이지 기모 터틀넥 + 브라운 기모 팬츠 + 브라운 방한부츠'],
+        ['③ 주말 나들이 · 카멜 캐주얼', '카멜 플리스 + 브라운 맨투맨 + 다크브라운 조거팬츠 + 아이보리 스니커즈'],
+        ['④ 거래처·모임 · 차분한 모카', '카멜 숏패딩 + 크림 니트 + 다크브라운 스트레이트 팬츠 + 브라운 앵클부츠']
+      ]
+    }
+  },
+  casual: {
+    metal: {
+      M: [
+        ['① 가벼운 외출 · 깔끔 캐주얼', '라이트그레이 후드집업 + 화이트 티셔츠 + 차콜 조거팬츠 + 그레이 스니커즈'],
+        ['② 한파 외출 · 가벼운 방한', '차콜 숏패딩 + 실버그레이 맨투맨 + 라이트그레이 기모 데님 + 화이트 스니커즈'],
+        ['③ 주말 카페·나들이 · 꾸안꾸', '화이트 오버핏 셔츠 + 그레이 니트 베스트 + 차콜 와이드 데님 + 블랙 스니커즈'],
+        ['④ 약속·모임 · 단정 캐주얼', '차콜 블루종 + 화이트 니트 + 라이트그레이 치노팬츠 + 화이트 스니커즈']
+      ],
+      F: [
+        ['① 가벼운 외출 · 가벼운 캐주얼', '라이트그레이 맨투맨 + 화이트 티셔츠 레이어드 + 차콜 와이드 팬츠 + 그레이 스니커즈'],
+        ['② 한파 외출 · 따뜻한 숏패딩', '오프화이트 숏패딩 + 실버그레이 니트 + 차콜 기모 데님 + 화이트 어그부츠'],
+        ['③ 주말 카페·나들이 · 미니멀 데님', '화이트 셔츠 + 차콜 크롭 가디건 + 라이트그레이 와이드 데님 + 블랙 스니커즈'],
+        ['④ 약속·모임 · 우아한 캐주얼', '실버그레이 트위드 가디건 + 화이트 이너 + 차콜 롱스커트 + 실버 귀걸이']
+      ]
+    },
+    water: {
+      M: [
+        ['① 가벼운 외출 · 딥블루 캐주얼', '네이비 후드집업 + 화이트 티셔츠 + 블랙 조거팬츠 + 네이비 스니커즈'],
+        ['② 한파 외출 · 방한 올블랙', '매트 블랙 숏패딩 + 딥네이비 맨투맨 + 블랙 기모 데님 + 블랙 방한화'],
+        ['③ 주말 카페·나들이 · 청청 무드', '딥블루 데님 셔켓 + 네이비 니트 + 블랙 와이드 데님 + 화이트 스니커즈'],
+        ['④ 약속·모임 · 차분한 캐주얼', '네이비 블루종 + 슬레이트 니트 + 블랙 치노팬츠 + 블랙 스니커즈']
+      ],
+      F: [
+        ['① 가벼운 외출 · 딥블루 캐주얼', '네이비 맨투맨 + 화이트 티셔츠 + 블랙 와이드 팬츠 + 네이비 스니커즈'],
+        ['② 한파 외출 · 딥네이비 숏패딩', '딥네이비 숏패딩 + 슬레이트 니트 + 블랙 기모 데님 + 블랙 앵클부츠'],
+        ['③ 주말 카페·나들이 · 프렌치 데님', '딥블루 데님 셔켓 + 네이비 스트라이프 니트 + 블랙 와이드 데님 + 화이트 스니커즈'],
+        ['④ 약속·모임 · 시크 캐주얼', '블랙 숏코트 + 딥블루 니트 + 네이비 롱스커트 + 블랙 앵클부츠']
+      ]
+    },
+    wood: {
+      M: [
+        ['① 가벼운 외출 · 내추럴 캐주얼', '올리브 후드집업 + 아이보리 맨투맨 + 베이지 카고팬츠 + 아이보리 스니커즈'],
+        ['② 한파 외출 · 윈터 올리브', '카키 숏패딩 + 세이지 맨투맨 + 다크올리브 기모 데님 + 브라운 스니커즈'],
+        ['③ 주말 카페·나들이 · 필드 무드', '올리브 필드자켓 + 아이보리 맨투맨 + 베이지 와이드 데님 + 스니커즈'],
+        ['④ 약속·모임 · 포근한 캐주얼', '카키 블루종 + 포레스트 니트 + 크림 치노팬츠 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 가벼운 외출 · 내추럴 캐주얼', '세이지 맨투맨 + 아이보리 티셔츠 + 카키 와이드 팬츠 + 아이보리 스니커즈'],
+        ['② 한파 외출 · 카키 숏패딩', '올리브카키 숏패딩 + 세이지 니트 + 다크올리브 기모 데님 + 브라운 앵클부츠'],
+        ['③ 주말 카페·나들이 · 세이지 무드', '크림 데님 셔켓 + 세이지 니트 + 카키 롱스커트 + 아이보리 스니커즈'],
+        ['④ 약속·모임 · 포레스트 캐주얼', '포레스트 카디건 + 크림 이너 + 올리브 롱스커트 + 브라운 앵클부츠']
+      ]
+    },
+    fire: {
+      M: [
+        ['① 가벼운 외출 · 따뜻한 캐주얼', '오트밀 후드집업 + 크림 티셔츠 + 차콜 조거팬츠 + 화이트 스니커즈'],
+        ['② 한파 외출 · 웜 톤업', '다크브라운 숏패딩 + 테라코타 맨투맨 + 블랙 기모 데님 + 브라운 스니커즈'],
+        ['③ 주말 카페·나들이 · 브릭 무드', '오트밀 셔켓 + 테라코타 니트 + 블랙 와이드 데님 + 화이트 스니커즈'],
+        ['④ 약속·모임 · 호감 캐주얼', '딥버건디 블루종 + 크림 니트 + 다크브라운 치노팬츠 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 가벼운 외출 · 크림 캐주얼', '크림 맨투맨 + 로즈브라운 니트 베스트 + 다크브라운 와이드 팬츠 + 아이보리 스니커즈'],
+        ['② 한파 외출 · 버건디 숏패딩', '딥버건디 숏패딩 + 크림 니트 + 차콜 기모 데님 + 브라운 앵클부츠'],
+        ['③ 주말 카페·나들이 · 테라코타 무드', '오트밀 데님 셔켓 + 테라코타 니트 + 크림 롱스커트 + 아이보리 스니커즈'],
+        ['④ 약속·모임 · 주인공 캐주얼', '로즈브라운 카디건 + 크림 이너 + 딥버건디 롱스커트 + 골드 귀걸이']
+      ]
+    },
+    earth: {
+      M: [
+        ['① 가벼운 외출 · 어스톤 캐주얼', '웜베이지 후드집업 + 오트밀 맨투맨 + 브라운 카고팬츠 + 크림 스니커즈'],
+        ['② 한파 외출 · 포근한 카멜', '카멜 숏패딩 + 오트밀 맨투맨 + 다크브라운 기모 데님 + 브라운 스니커즈'],
+        ['③ 주말 카페·나들이 · 내추럴 무드', '베이지 셔켓 + 브라운 니트 + 웜베이지 와이드 데님 + 아이보리 스니커즈'],
+        ['④ 약속·모임 · 차분한 모카', '다크브라운 블루종 + 카멜 니트 + 모카 치노팬츠 + 브라운 스니커즈']
+      ],
+      F: [
+        ['① 가벼운 외출 · 포근한 베이지', '오트밀 맨투맨 + 크림 티셔츠 + 브라운 와이드 팬츠 + 아이보리 스니커즈'],
+        ['② 한파 외출 · 카멜 숏패딩', '카멜 숏패딩 + 웜베이지 니트 + 다크브라운 기모 데님 + 브라운 앵클부츠'],
+        ['③ 주말 카페·나들이 · 카멜 데님', '웜베이지 데님 셔켓 + 오트밀 니트 + 브라운 롱스커트 + 아이보리 스니커즈'],
+        ['④ 약속·모임 · 고급스러운 캐주얼', '다크브라운 카디건 + 크림 이너 + 카멜 롱스커트 + 브라운 앵클부츠']
+      ]
+    }
+  }
+};
+
+// Optional height / weight fit guide (computed locally only, never sent anywhere)
+const FIT_GUIDE = {
+  M: {
+    height: {
+      petite: '숏 패딩·크롭 블루종처럼 기장이 짧은 아우터와 슬림 스트레이트 팬츠로 다리 선을 길게 살려 주세요. 상의·하의를 같은 톤으로 이으면 더 커 보여요.',
+      standard: '기본 기장이면 충분해요. 싱글 코트·블루종 모두 무난하고, 상의와 하의 길이를 1:2 정도로 맞추면 균형이 딱 좋아요.',
+      tall: '무릎 아래 롱코트나 기장감 있는 아우터가 잘 어울려요. 와이드·스트레이트 핏 팬츠로 여유 있게 떨어뜨리면 시원한 비율이 살아요.'
+    },
+    build: {
+      slim: '밝은 컬러 이너에 헤비웨이트·케이블 니트, 셔츠+니트 레이어드로 상체에 볼륨을 보태 주세요. 두꺼운 소재가 든든해 보여요.',
+      balance: '정사이즈에서 세미오버 핏까지 다 잘 맞아요. 니트·자켓의 소재 두께감과 컬러 조합으로 분위기를 바꿔 보세요.',
+      solid: '아우터는 여며 입기보다 열어 입고, V넥·하프집업 니트로 세로선을 만들어 주세요. 스트레이트·세미테이퍼드 핏이 깔끔하고, 딱 붙거나 지나치게 큰 핏은 피하는 게 좋아요.'
+    }
+  },
+  F: {
+    height: {
+      petite: '숏패딩·크롭 자켓처럼 기장이 짧은 아우터와 하이웨이스트 팬츠로 다리 선을 길게 살려 주세요. 상·하의 같은 톤 매치가 특히 잘 어울려요.',
+      standard: '기본 기장이면 충분해요. 싱글 코트·블루종 모두 무난하고, 상의와 하의 길이를 1:2 정도로 맞추면 균형이 딱 좋아요.',
+      tall: '롱코트·미디 자켓처럼 기장감 있는 아우터가 멋스러워요. 와이드·스트레이트 팬츠나 롱스커트로 시원하게 떨어뜨려 보세요.'
+    },
+    build: {
+      slim: '밝은 컬러 이너에 케이블·헤비웨이트 니트, 레이어드로 볼륨감을 보태 주세요. 트위드·니트 소재가 체형을 풍성하게 채워 줘요.',
+      balance: '정사이즈에서 세미오버 핏까지 다 잘 어울려요. 소재 두께감과 컬러 조합으로 포인트를 주면 좋아요.',
+      solid: '아우터는 오픈해서 세로선을 살리고, V넥·하프집업 니트가 잘 맞아요. 스트레이트·세미와이드 핏이 깔끔하고, 딱 붙거나 지나치게 큰 핏은 피해 주세요.'
+    }
+  }
+};
+const FIT_HEIGHT_LABEL = { petite: '아담한 키', standard: '표준 키', tall: '큰 키' };
+const FIT_BUILD_LABEL = { slim: '슬림한 체형', balance: '균형 체형', solid: '탄탄한 체형' };
+
+function getOutfits(el, gender, job) {
+  const g = gender === 'F' ? 'F' : 'M';
+  if (job && job !== 'office' && JOB_OUTFITS[job] && JOB_OUTFITS[job][el]) {
+    return JOB_OUTFITS[job][el][g];
+  }
+  return REMEDY[el].outfits[g];
+}
+
+function getFitInfo() {
+  if (state.height === '' || state.weight === '' || state.height === null || state.weight === null) return null;
+  const h = parseFloat(state.height);
+  const w = parseFloat(state.weight);
+  if (!isFinite(h) || !isFinite(w)) return null;
+  if (h < 120 || h > 220 || w < 30 || w > 200) return null;
+  const isM = state.gender === 'M';
+  const hBand = isM
+    ? (h < 172 ? 'petite' : h >= 180 ? 'tall' : 'standard')
+    : (h < 160 ? 'petite' : h >= 168 ? 'tall' : 'standard');
+  const bmi = w / ((h / 100) * (h / 100));
+  const bBand = bmi < 19 ? 'slim' : bmi >= 25 ? 'solid' : 'balance';
+  return { h, w, hBand, bBand };
+}
+
+function renderFitGuide() {
+  const box = document.getElementById('fit-guide');
+  if (!box) return;
+  const fit = getFitInfo();
+  if (!fit) { box.classList.remove('show'); return; }
+  const need = lastResult ? lastResult.res.primaryNeed : 'metal';
+  const rem = REMEDY[need];
+  const g = state.gender === 'F' ? 'F' : 'M';
+  const guide = FIT_GUIDE[g];
+  const c1 = rem.colors[0].n;
+  const c2 = rem.colors[1].n;
+  const colorTip = {
+    slim: '기운 컬러 ' + c1 + '·' + c2 + '를 이너·니트에 모아 상체에 시선을 주고, 아우터는 차분한 톤으로 받쳐 주세요.',
+    balance: '기운 컬러 ' + c1 + '를 주인공으로 두고 ' + c2 + '를 상·하의 한쪽에 얹어 2:1 비율로 맞춰 보세요.',
+    solid: '아우터는 차분한 톤으로 열어 입고, 기운 컬러 ' + c1 + '·' + c2 + '는 이너·니트·스카프에 포인트로만 써 주세요.'
+  }[fit.bBand];
+  document.getElementById('fit-tags').innerHTML =
+    '<span class="fit-tag">' + FIT_HEIGHT_LABEL[fit.hBand] + '</span>' +
+    '<span class="fit-tag">' + FIT_BUILD_LABEL[fit.bBand] + '</span>' +
+    '<span class="fit-tag fit-tag-measure">' + fit.h + 'cm · ' + fit.w + 'kg</span>';
+  document.getElementById('fit-rows').innerHTML =
+    '<div class="fit-row"><b>기장 · 아우터</b><span>' + guide.height[fit.hBand] + '</span></div>' +
+    '<div class="fit-row"><b>추천 핏</b><span>' + guide.build[fit.bBand] + '</span></div>' +
+    '<div class="fit-row"><b>색 배치 팁</b><span>' + colorTip + '</span></div>';
+  box.classList.add('show');
+}
+
 // Lunar <-> Solar conversion using exact KASI table (1940..2035)
 function lunarToSolar(ly, lm, ld, isLeap) {
   const start = LUNAR_DATA.startYear;
@@ -946,7 +1385,10 @@ const state = {
   month: 5,
   day: 15,
   leap: false,
-  hour: ''
+  hour: '',
+  job: 'office',
+  height: '',
+  weight: ''
 };
 let lastResult = null;
 
@@ -959,6 +1401,9 @@ function loadSaved() {
     const d = localStorage.getItem(LS_PREFIX + 'day');
     const l = localStorage.getItem(LS_PREFIX + 'leap');
     const h = localStorage.getItem(LS_PREFIX + 'hour');
+    const j = localStorage.getItem(LS_PREFIX + 'job');
+    const ht = localStorage.getItem(LS_PREFIX + 'height');
+    const wt = localStorage.getItem(LS_PREFIX + 'weight');
     if (c === 'solar' || c === 'lunar') state.cal = c;
     if (g === 'M' || g === 'F') state.gender = g;
     if (y) state.year = parseInt(y, 10) || state.year;
@@ -966,6 +1411,9 @@ function loadSaved() {
     if (d) state.day = parseInt(d, 10) || state.day;
     if (l === '1' || l === '0') state.leap = l === '1';
     if (h !== null) state.hour = h;
+    if (j && JOBS[j]) state.job = j;
+    if (ht !== null) state.height = ht;
+    if (wt !== null) state.weight = wt;
   } catch (e) {}
 }
 function saveKey(k, v) {
@@ -990,6 +1438,12 @@ function syncInputs() {
   document.getElementById('in-day').value = state.day;
   document.getElementById('in-leap').checked = !!state.leap;
   document.getElementById('in-hour').value = state.hour;
+  JOB_ORDER.forEach(function (k) {
+    const chip = document.getElementById('job-' + k);
+    if (chip) chip.classList.toggle('active', state.job === k);
+  });
+  document.getElementById('in-height').value = state.height;
+  document.getElementById('in-weight').value = state.weight;
 }
 
 function render() {
@@ -1081,11 +1535,14 @@ function render() {
   ).join('');
   document.getElementById('res-acc').textContent = rem.acc;
 
-  // Outfits
-  document.getElementById('outfit-card-title').textContent = `${state.gender === 'M' ? '남성' : '여성'} · ${needInfo.name}(${needInfo.hanja}) 개운 겨울 코디 4종`;
-  document.getElementById('outfit-list').innerHTML = rem.outfits[state.gender].map(([t, b]) =>
+  // Outfits (office baseline or job-specific set)
+  const jobKey = JOBS[state.job] ? state.job : 'office';
+  const jobLabel = JOBS[jobKey].label;
+  document.getElementById('outfit-card-title').textContent = `${state.gender === 'M' ? '남성' : '여성'} · ${jobLabel} · ${needInfo.name}(${needInfo.hanja}) 운빨 코디 4종`;
+  document.getElementById('outfit-list').innerHTML = getOutfits(res.primaryNeed, state.gender, jobKey).map(([t, b]) =>
     `<div class="outfit-item"><div class="outfit-head">${t}</div><div class="outfit-body">${b}</div></div>`
   ).join('');
+  renderFitGuide();
 
   const imgEl = document.getElementById('lookbook-img');
   const capEl = document.getElementById('lookbook-cap');
@@ -1100,7 +1557,7 @@ function render() {
   const pStr = res.pillars.map(p => STEMS[p.stem] + BRANCHES[p.branch]).join('·');
   const shareEl = document.getElementById('share-text-box');
   if (shareEl) {
-    shareEl.textContent = '내 사주(' + pStr + ')에 ' + needInfo.name + '(' + needInfo.hanja + ') 기운이 ' + (res.minVal === 0 ? '0개래요!' : '제일 약하대요!') + ' 올겨울 개운 컬러는 ' + rem.colors.slice(0, 3).map(c => c.n).join('·') + ' + ' + rem.acc.split(',')[0] + ' ✨ 너도 생일 넣어 봐!';
+    shareEl.textContent = '내 사주(' + pStr + ')에 ' + needInfo.name + '(' + needInfo.hanja + ') 기운이 ' + (res.minVal === 0 ? '0개래요!' : '제일 약하대요!') + ' 올겨울 개운 컬러는 ' + rem.colors.slice(0, 3).map(c => c.n).join('·') + ' + ' + rem.acc.split(',')[0] + ' ✨ 너도 생일 넣어 봐! ' + SHARE_URL;
   }
 }
 
@@ -1134,13 +1591,61 @@ document.getElementById('btn-calc').addEventListener('click', () => {
   syncInputs(); render();
   showToast('분석을 새로 반영했어요!');
 });
+JOB_ORDER.forEach(function (k) {
+  const chip = document.getElementById('job-' + k);
+  if (!chip) return;
+  chip.addEventListener('click', () => {
+    state.job = k; saveKey('job', k); syncInputs(); render();
+  });
+});
+document.getElementById('in-height').addEventListener('input', (e) => {
+  state.height = e.target.value.trim(); saveKey('height', state.height); renderFitGuide();
+});
+document.getElementById('in-weight').addEventListener('input', (e) => {
+  state.weight = e.target.value.trim(); saveKey('weight', state.weight); renderFitGuide();
+});
+
+function copyToClipboard(txt, okMsg, failMsg) {
+  function legacyCopy() {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (err) { ok = false; }
+    showToast(ok ? okMsg : failMsg);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(legacyCopy);
+  } else {
+    legacyCopy();
+  }
+}
+
 document.getElementById('btn-copy-web').addEventListener('click', () => {
   const txt = document.getElementById('share-text-box').textContent || '';
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => showToast('복사했어요! 원하는 곳에 붙여 넣으세요.')).catch(() => showToast('위 문구를 길게 눌러 복사해 주세요.'));
-  } else {
-    showToast('위 문구를 길게 눌러 복사해 주세요.');
-  }
+  copyToClipboard(txt, '복사했어요! 원하는 곳에 붙여 넣으세요.', '위 문구를 길게 눌러 복사해 주세요.');
+});
+document.getElementById('btn-copy-link').addEventListener('click', () => {
+  copyToClipboard(SHARE_URL, '링크를 복사했어요!', '아래 링크를 길게 눌러 복사해 주세요');
+});
+document.getElementById('share-link-box').addEventListener('click', () => {
+  const box = document.getElementById('share-link-box');
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (err) {}
 });
 document.getElementById('btn-try-another').addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
